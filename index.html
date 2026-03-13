@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Glow Rush - Free HTML5 Game</title>
+<meta name="description" content="Play Glow Rush - Tap on glowing nodes in sync with the neon city's pulse as speed steadily ramps up over time.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0015">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Glow Rush - Free HTML5 Game">
+<meta property="og:description" content="Tap to switch rails, dodge hazard gates, and build your combo in this neon auto-runner. Free, instant play!">
+<meta property="og:url" content="https://balinti.github.io/glow-rush/">
+<meta property="og:image" content="https://balinti.github.io/glow-rush/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Glow Rush - Free HTML5 Game">
+<meta name="twitter:description" content="Tap to switch rails, dodge hazard gates, and build your combo in this neon auto-runner.">
+<meta name="twitter:image" content="https://balinti.github.io/glow-rush/og-image.png">
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Glow Rush",
+  "description": "Hyper-casual two-rail auto-runner. Switch lanes to avoid hazard gates and build massive combos in a neon tunnel.",
+  "url": "https://balinti.github.io/glow-rush/",
+  "genre": "Hyper-Casual",
+  "playMode": "SinglePlayer",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<!-- AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0015;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #ccc;
+    overflow-x: hidden;
+  }
+  #game-wrap {
+    position: relative;
+    width: min(420px, 100vw);
+    height: min(750px, 100vh);
+    flex-shrink: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    touch-action: none;
+  }
+  #info-section {
+    width: min(420px, 100vw);
+    padding: 14px 18px 24px;
+    background: #0d001f;
+    border-top: 1px solid #2a1050;
+  }
+  #info-toggle {
+    background: none; border: none; color: #8860cc;
+    font-size: 13px; cursor: pointer; padding: 0;
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 8px;
+  }
+  #info-toggle::before { content: '▶'; font-size: 10px; transition: transform 0.2s; }
+  #info-toggle.open::before { transform: rotate(90deg); }
+  #info-body { display: none; font-size: 13px; line-height: 1.6; color: #a090c0; }
+  #info-body.visible { display: block; }
+  #info-body h2 { font-size: 14px; color: #c090ff; margin: 10px 0 4px; }
+  #info-body p { margin-bottom: 6px; }
+  #info-body details summary { cursor: pointer; color: #b080ee; font-weight: 600; margin: 8px 0 4px; }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="c"></canvas>
+</div>
+
+<section id="info-section" aria-label="About Glow Rush">
+  <button id="info-toggle" aria-expanded="false" onclick="toggleInfo()">About &amp; FAQ</button>
+  <div id="info-body" role="region">
+    <h2>About Glow Rush</h2>
+    <p>Glow Rush is a free hyper-casual HTML5 game. Your neon orb auto-rushes through a neon tunnel on two rails. Tap to switch lanes, dodge hazard gates (warm red/orange), and collect multiplier gates to build insane combos. The longer your combo, the faster your score climbs!</p>
+    <h2>FAQ</h2>
+    <details>
+      <summary>How do I play?</summary>
+      <p>Tap the screen (or press Space/Enter) to switch your orb between the left and right rail. Dodge the hazard gates — those are the warm orange/red ones — and hit safe or multiplier gates to keep your combo going.</p>
+    </details>
+    <details>
+      <summary>What are multiplier gates?</summary>
+      <p>Gates marked ×2 or ×3 award bonus points. Some rounds have both-safe gates where one lane has a multiplier — pick the higher multiplier lane for maximum score! But watch out for "dead glow" traps that look juicy but are marked with a subtle ✕.</p>
+    </details>
+    <details>
+      <summary>What is the shield?</summary>
+      <p>Every 20 clean gates earned earns you one shield (shown as a ⬡ icon on screen). If you hit a hazard gate while shielded, the shield absorbs the hit, resets your combo to 0, and lets you continue. Only one shield at a time.</p>
+    </details>
+    <details>
+      <summary>Does the game save my high score?</summary>
+      <p>Yes! Your best score is saved in your browser's localStorage and persists between sessions.</p>
+    </details>
+    <details>
+      <summary>Does it work on mobile?</summary>
+      <p>Absolutely. Glow Rush is designed mobile-first. Just tap anywhere on the canvas to play. No app download needed — it runs entirely in your browser.</p>
+    </details>
+  </div>
+</section>
+
+<script>
+function toggleInfo(){
+  var btn=document.getElementById('info-toggle');
+  var body=document.getElementById('info-body');
+  var open=body.classList.toggle('visible');
+  btn.classList.toggle('open',open);
+  btn.setAttribute('aria-expanded',open);
+}
+</script>
+
+<script>
+(function(){
+'use strict';
+
+// ── Canvas / DPR setup ──────────────────────────────────────────────
+const wrap = document.getElementById('game-wrap');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W, H, dpr;
+function resize(){
+  const rect = wrap.getBoundingClientRect();
+  W = rect.width;
+  H = rect.height;
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width  = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if(gs) initLayout();
+}
+window.addEventListener('resize', resize);
+
+// ── Audio (optional, off by default) ─────────────────────────────────
+let audioCtx = null;
+function getAudio(){
+  if(!audioCtx) try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  return audioCtx;
+}
+function beep(freq, type, dur, vol){
+  const ac = getAudio(); if(!ac) return;
+  try{
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = type||'sine'; o.frequency.value = freq||440;
+    g.gain.setValueAtTime(vol||0.18, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+dur);
+    o.start(); o.stop(ac.currentTime+dur);
+  }catch(e){}
+}
+
+// ── Game state ─────────────────────────────────────────────────────
+const STATE = { START:'start', PLAYING:'playing', GAMEOVER:'gameover' };
+let gs; // game state object
+
+function newGameState(){
+  return {
+    state: STATE.START,
+    score: 0,
+    best: parseInt(localStorage.getItem('glowrush_best')||'0'),
+    gatesCleared: 0,
+    combo: 0,
+    comboTier: 0,
+    shield: 0,
+    shieldAccum: 0, // gates since last shield award
+
+    // Player
+    lane: 0, // 0=left, 1=right
+    playerX: 0,
+    playerVX: 0,
+    trail: [],
+
+    // Gates
+    gates: [],
+    nextGateY: 0,
+
+    // Pulse ring
+    pulseT: 0.95, // period in seconds
+    pulsePhase: 0, // 0..1
+
+    // Visual
+    hue: 180,
+    particles: [],
+    shakeAmt: 0,
+    shakeDur: 0,
+    shakeTime: 0,
+    beatTint: 0,
+
+    // Timing
+    crashFreeze: 0, // seconds remaining of crash freeze
+
+    // Layout (set by initLayout)
+    railOffset: 0, railL: 0, railR: 0,
+    playerY: 0, judgeY: 0,
+
+    // Scroll speed
+    vBase: 260,
+    vCurrent: 260,
+  };
+}
+
+function initLayout(){
+  gs.railOffset = Math.min(120, W * 0.28);
+  gs.railL = W * 0.5 - gs.railOffset;
+  gs.railR = W * 0.5 + gs.railOffset;
+  gs.playerY = H * 0.78;
+  gs.judgeY  = gs.playerY;
+  if(gs.state === STATE.START || gs.state === STATE.GAMEOVER){
+    gs.playerX = gs.lane === 0 ? gs.railL : gs.railR;
+  }
+}
+
+// ── Gate generation ─────────────────────────────────────────────────
+function computeSpeed(n){
+  const steps = Math.min(Math.floor(n / 15), 8);
+  const cont  = Math.min(0.9 * n, 90);
+  return Math.min(Math.max(260 + steps * 22 + cont, 260), 520);
+}
+
+function computePulseT(n){
+  return Math.max(0.55, Math.min(0.95, 0.95 - 0.004 * n));
+}
+
+function spawnGate(){
+  const n = gs.gatesCleared;
+  // determine type
+  let type, lanes, mult=1, markX=false;
+
+  // Band probabilities
+  let pHazard, pMulti, pDead, pBothSafe;
+  if(n < 3){
+    // onboarding: always safe single lane
+    pHazard=0; pMulti=0; pDead=0; pBothSafe=0.5;
+  } else if(n < 15){
+    pHazard=0.28; pMulti=0.12; pDead=0.04; pBothSafe=0.2;
+  } else if(n < 40){
+    pHazard=0.35; pMulti=0.18; pDead=0.07; pBothSafe=0.22;
+  } else {
+    pHazard=0.40; pMulti=0.22; pDead=0.10; pBothSafe=0.20;
+  }
+
+  const r = Math.random();
+  if(r < pHazard){
+    type = 'hazard';
+    // hazard on one lane, safe on other (or hazard fills whole width)
+    const whichDanger = Math.random() < 0.5 ? 1 : 2; // 1=left hazard, 2=right hazard
+    lanes = whichDanger; // bitmask for the HAZARD lane
+  } else if(r < pHazard + pMulti){
+    type = 'multi';
+    mult = Math.random() < 0.35 ? 3 : 2;
+    // Multi: one lane is the bonus lane, other is safe
+    lanes = Math.random() < 0.5 ? 1 : 2; // which lane has the multiplier
+  } else if(r < pHazard + pMulti + pDead){
+    type = 'deadglow';
+    markX = true;
+    lanes = Math.random() < 0.5 ? 1 : 2; // the dead/trap lane
+  } else if(r < pHazard + pMulti + pDead + pBothSafe){
+    type = 'both_safe';
+    lanes = 3;
+  } else {
+    type = 'safe';
+    lanes = Math.random() < 0.5 ? 1 : 2; // safe lane hint (other is also safe)
+    lanes = 3; // Actually make most "safe" gates pass on both lanes for simplicity, except hazard
+  }
+
+  // Determine safe lane and hazard lane for hazard gates
+  let safeLane = -1, hazardLane = -1, multiLane = -1, deadLane = -1;
+  if(type === 'hazard'){
+    hazardLane = (lanes === 1) ? 0 : 1; // 0=left, 1=right
+    safeLane   = 1 - hazardLane;
+  } else if(type === 'multi'){
+    multiLane = (lanes === 1) ? 0 : 1;
+  } else if(type === 'deadglow'){
+    deadLane = (lanes === 1) ? 0 : 1;
+  }
+
+  const hue = type === 'hazard' ? 10 + Math.random()*20 :
+              type === 'deadglow' ? 50 + Math.random()*20 :
+              type === 'multi' ? 160 + Math.random()*60 :
+              180 + Math.random()*120;
+
+  // Spacing
+  let spacing;
+  if(n < 3){
+    spacing = 280;
+  } else {
+    const mean = Math.max(150, Math.min(240, 240 - 0.8*n));
+    spacing = mean + (Math.random()*95 - 40);
+  }
+
+  // For deadglow: force next spawn to be safe on player's current lane
+  gs._deadglowPending = (type === 'deadglow');
+
+  return {
+    y: gs.nextGateY,
+    h: 56, w: 86,
+    type, lanes, mult, markX,
+    safeLane, hazardLane, multiLane, deadLane,
+    stripePhase: Math.random() * Math.PI * 2,
+    hue,
+    judged: false,
+    spacing
+  };
+}
+
+function spawnSafeGate(forceLane){
+  // For post-deadglow: spawn a safe gate on forceLane
+  const lane = forceLane !== undefined ? forceLane : gs.lane;
+  return {
+    y: gs.nextGateY,
+    h: 56, w: 86,
+    type: 'safe', lanes: 3, mult: 1, markX: false,
+    safeLane: lane, hazardLane: -1, multiLane: -1, deadLane: -1,
+    stripePhase: Math.random() * Math.PI * 2,
+    hue: 200 + Math.random()*80,
+    judged: false,
+    spacing: Math.max(160, Math.min(240, 240 - 0.8*gs.gatesCleared) + (Math.random()*60-20))
+  };
+}
+
+function ensureGates(){
+  const spawnAhead = H * 1.4;
+  while(true){
+    const lastY = gs.gates.length > 0 ? gs.gates[gs.gates.length-1].y : -gs.nextGateY;
+    if(gs.nextGateY - lastY < spawnAhead && gs.nextGateY > -H){
+      // check if we need to init
+    }
+    // spawn if top gate is not far enough above viewport
+    const topY = gs.gates.length > 0 ? gs.gates[0].y : Infinity;
+    const needMore = gs.gates.length === 0 || gs.gates[gs.gates.length-1].y > -H * 0.5;
+    if(!needMore) break;
+
+    let gate;
+    if(gs._pendingSafeGate){
+      gs._pendingSafeGate = false;
+      gate = spawnSafeGate(gs.lane);
+    } else {
+      gate = spawnGate();
+      if(gs._deadglowPending){
+        gs._pendingSafeGate = true;
+        gs._deadglowPending = false;
+      }
+    }
+
+    const prev = gs.gates.length > 0 ? gs.gates[gs.gates.length-1] : null;
+    const prevSpacing = prev ? (prev.spacing || 240) : 300;
+    gate.y = prev ? prev.y - prevSpacing : -100;
+    gs.nextGateY = gate.y;
+    gs.gates.push(gate);
+    if(gs.gates.length > 30) break; // safety cap
+  }
+}
+
+// ── Particles ──────────────────────────────────────────────────────
+function addParticles(x, y, count, hue, speed, size){
+  for(let i=0; i<count; i++){
+    const angle = Math.random() * Math.PI * 2;
+    const sp = speed * (0.5 + Math.random() * 0.8);
+    gs.particles.push({
+      x, y,
+      vx: Math.cos(angle)*sp,
+      vy: Math.sin(angle)*sp,
+      life: 1, decay: 0.025 + Math.random()*0.03,
+      size: size*(0.5+Math.random()*0.8),
+      hue: hue + (Math.random()-0.5)*40
+    });
+  }
+}
+
+// ── Screen shake ───────────────────────────────────────────────────
+function triggerShake(amt, dur){
+  if(amt > gs.shakeAmt){ gs.shakeAmt = amt; gs.shakeDur = dur; gs.shakeTime = 0; }
+}
+
+// ── Update ─────────────────────────────────────────────────────────
+let lastTime = 0;
+function update(now){
+  const dtRaw = (now - lastTime) * 0.001;
+  lastTime = now;
+  const dt = Math.min(dtRaw, 0.033);
+
+  if(gs.state !== STATE.PLAYING) return;
+
+  // Crash freeze
+  if(gs.crashFreeze > 0){
+    gs.crashFreeze -= dt;
+    // still update particles and shake
+    updateParticles(dt);
+    updateShake(dt);
+    return;
+  }
+
+  // Speed
+  gs.vCurrent = computeSpeed(gs.gatesCleared);
+
+  // Pulse
+  gs.pulseT = computePulseT(gs.gatesCleared);
+  gs.pulsePhase = (gs.pulsePhase + dt / gs.pulseT) % 1;
+
+  // Beat tint
+  const beatVal = Math.max(0, 1 - gs.pulsePhase * 4); // flash at beat
+  gs.beatTint = beatVal * 0.08;
+
+  // Player X easing
+  const targetX = gs.lane === 0 ? gs.railL : gs.railR;
+  const laneSnap = 22;
+  const dx = targetX - gs.playerX;
+  gs.playerX += dx * Math.min(1, dt * 14);
+
+  // Trail
+  gs.trail.unshift({ x: gs.playerX, y: gs.playerY });
+  if(gs.trail.length > 14) gs.trail.pop();
+
+  // Scroll gates
+  const scrollDY = gs.vCurrent * dt;
+  for(const g of gs.gates){
+    g.y += scrollDY;
+    g.stripePhase += dt * 2.5;
+  }
+
+  // Spawn more gates
+  ensureGates();
+
+  // Remove off-screen gates
+  gs.gates = gs.gates.filter(g => g.y < H + 80);
+
+  // Judge gates
+  for(const g of gs.gates){
+    if(!g.judged && g.y >= gs.judgeY - g.h*0.5 && g.y <= gs.judgeY + g.h*0.5){
+      judgeGate(g);
+    }
+  }
+
+  // Particles
+  updateParticles(dt);
+
+  // Shake
+  updateShake(dt);
+
+  // Hue cycle
+  gs.hue = (gs.hue + dt * 20) % 360;
+}
+
+function updateParticles(dt){
+  for(const p of gs.particles){
+    p.x += p.vx * dt * 60;
+    p.y += p.vy * dt * 60;
+    p.vy += 0.4 * dt * 60; // gravity
+    p.life -= p.decay * dt * 60;
+  }
+  gs.particles = gs.particles.filter(p => p.life > 0);
+}
+
+function updateShake(dt){
+  if(gs.shakeTime < gs.shakeDur){
+    gs.shakeTime += dt;
+  } else {
+    gs.shakeAmt = 0;
+  }
+}
+
+function judgeGate(g){
+  g.judged = true;
+  const playerLane = gs.lane; // 0=left,1=right
+  const dy = Math.abs(g.y - gs.judgeY);
+  const perfect = dy <= 6;
+
+  if(g.type === 'hazard'){
+    if(playerLane === g.hazardLane){
+      // HIT HAZARD
+      onCrash();
+      return;
+    }
+  } else if(g.type === 'deadglow'){
+    if(playerLane === g.deadLane){
+      onCrash();
+      return;
+    }
+  }
+
+  // Passed safely
+  gs.gatesCleared++;
+  gs.combo++;
+  gs.comboTier = Math.min(3, Math.floor(gs.combo / 10));
+  gs.shieldAccum++;
+  if(gs.shieldAccum >= 20 && gs.shield < 1){
+    gs.shield = 1;
+    gs.shieldAccum = 0;
+    addParticles(gs.playerX, gs.playerY, 20, 270, 3, 5);
+  }
+
+  // Score
+  const comboBonus = 1 + 0.06 * Math.min(gs.combo, 50);
+  let mult = 1;
+  if(g.type === 'multi' && playerLane === g.multiLane) mult = g.mult;
+  const pts = Math.round(10 * comboBonus * mult);
+  gs.score += pts;
+
+  // Visual feedback
+  const px = playerLane === 0 ? gs.railL : gs.railR;
+  const hue = g.type === 'multi' ? 160 : gs.hue;
+  addParticles(px, gs.playerY, perfect ? 18 : 10, hue, 2.5, 4);
+  if(perfect) triggerShake(2, 0.08);
+  if(mult > 1){
+    addParticles(px, gs.playerY, 25, 160, 3.5, 5);
+    triggerShake(3, 0.10);
+    beep(660 * mult, 'triangle', 0.12, 0.15);
+  } else {
+    beep(440 + gs.comboTier*80, 'sine', 0.08, 0.10);
+  }
+
+  if(gs.score > gs.best){
+    gs.best = gs.score;
+    localStorage.setItem('glowrush_best', gs.best);
+  }
+}
+
+function onCrash(){
+  if(gs.shield > 0){
+    gs.shield = 0;
+    gs.shieldAccum = 0;
+    gs.combo = 0;
+    gs.comboTier = 0;
+    triggerShake(12, 0.4);
+    gs.crashFreeze = 0.08;
+    addParticles(gs.playerX, gs.playerY, 60, 10, 5, 6);
+    beep(110, 'sawtooth', 0.3, 0.2);
+  } else {
+    // Game over
+    triggerShake(18, 0.5);
+    gs.crashFreeze = 0.08;
+    addParticles(gs.playerX, gs.playerY, 60, 10, 6, 7);
+    beep(80, 'sawtooth', 0.4, 0.25);
+    if(gs.score > gs.best){
+      gs.best = gs.score;
+      localStorage.setItem('glowrush_best', gs.best);
+    }
+    setTimeout(()=>{ gs.state = STATE.GAMEOVER; }, 200);
+  }
+}
+
+// ── Draw helpers ───────────────────────────────────────────────────
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.arcTo(x+w, y, x+w, y+r, r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
+  ctx.lineTo(x+r, y+h);
+  ctx.arcTo(x, y+h, x, y+h-r, r);
+  ctx.lineTo(x, y+r);
+  ctx.arcTo(x, y, x+r, y, r);
+  ctx.closePath();
+}
+
+function drawGate(g){
+  const cx = W * 0.5;
+  const gw = g.w; const gh = g.h;
+  const lx = gs.railL - gw*0.5;
+  const rx = gs.railR - gw*0.5;
+  const gy = g.y - gh * 0.5;
+  const r  = 10;
+
+  if(g.type === 'hazard'){
+    // Left lane gate
+    drawLaneGate(lx, gy, gw, gh, r,
+      g.hazardLane === 0 ? 'hazard' : 'safe',
+      g.hazardLane === 0 ? g.hue : gs.hue + 120, g);
+    drawLaneGate(rx, gy, gw, gh, r,
+      g.hazardLane === 1 ? 'hazard' : 'safe',
+      g.hazardLane === 1 ? g.hue : gs.hue + 120, g);
+  } else if(g.type === 'multi'){
+    drawLaneGate(lx, gy, gw, gh, r,
+      g.multiLane === 0 ? 'multi' : 'safe',
+      g.hue, g, g.multiLane === 0 ? g.mult : 0);
+    drawLaneGate(rx, gy, gw, gh, r,
+      g.multiLane === 1 ? 'multi' : 'safe',
+      g.hue, g, g.multiLane === 1 ? g.mult : 0);
+  } else if(g.type === 'deadglow'){
+    drawLaneGate(lx, gy, gw, gh, r,
+      g.deadLane === 0 ? 'deadglow' : 'safe',
+      g.hue, g);
+    drawLaneGate(rx, gy, gw, gh, r,
+      g.deadLane === 1 ? 'deadglow' : 'safe',
+      g.hue, g);
+  } else {
+    // safe / both_safe
+    drawLaneGate(lx, gy, gw, gh, r, 'safe', g.hue, g);
+    drawLaneGate(rx, gy, gw, gh, r, 'safe', g.hue, g);
+  }
+}
+
+function drawLaneGate(x, y, w, h, r, gtype, hue, g, multVal){
+  ctx.save();
+  const alpha = gtype === 'hazard' ? 0.9 : 0.82;
+
+  let fillColor, strokeColor;
+  if(gtype === 'hazard'){
+    fillColor   = `hsla(${hue},90%,35%,${alpha})`;
+    strokeColor = `hsla(${hue},100%,60%,1)`;
+  } else if(gtype === 'multi'){
+    fillColor   = `hsla(${hue},80%,30%,${alpha})`;
+    strokeColor = `hsla(${hue},100%,65%,1)`;
+  } else if(gtype === 'deadglow'){
+    fillColor   = `hsla(${hue},85%,30%,${alpha})`;
+    strokeColor = `hsla(${hue},100%,60%,0.8)`;
+  } else {
+    fillColor   = `hsla(${hue},60%,25%,${alpha})`;
+    strokeColor = `hsla(${hue},80%,55%,0.9)`;
+  }
+
+  roundRect(x, y, w, h, r);
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Multi: animated diagonal stripes
+  if(gtype === 'multi'){
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = `hsla(${hue},100%,80%,0.18)`;
+    ctx.lineWidth = 4;
+    const off = ((g.stripePhase * 12) % 24);
+    for(let sx = x - h + off; sx < x + w + h; sx += 18){
+      ctx.beginPath();
+      ctx.moveTo(sx, y);
+      ctx.lineTo(sx + h, y + h);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // Mult label
+    ctx.fillStyle = `hsla(${hue},100%,85%,0.95)`;
+    ctx.font = `bold ${h*0.38}px system-ui`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`×${multVal}`, x + w*0.5, y + h*0.5);
+  }
+
+  // Hazard: X mark
+  if(gtype === 'hazard'){
+    ctx.save();
+    ctx.strokeStyle = `hsla(${hue},100%,75%,0.9)`;
+    ctx.lineWidth = 3;
+    const mx = x + w*0.5, my = y + h*0.5, ms = h*0.22;
+    ctx.beginPath(); ctx.moveTo(mx-ms,my-ms); ctx.lineTo(mx+ms,my+ms); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx+ms,my-ms); ctx.lineTo(mx-ms,my+ms); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Deadglow: subtle X overlay
+  if(gtype === 'deadglow'){
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,60,60,0.55)`;
+    ctx.lineWidth = 2.5;
+    const mx = x + w*0.5, my = y + h*0.5, ms = h*0.19;
+    ctx.beginPath(); ctx.moveTo(mx-ms,my-ms); ctx.lineTo(mx+ms,my+ms); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx+ms,my-ms); ctx.lineTo(mx-ms,my+ms); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawBackground(){
+  // Dark gradient base
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a0020');
+  bg.addColorStop(0.5, '#06001a');
+  bg.addColorStop(1, '#0d0030');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Tunnel bands
+  ctx.save();
+  const cx = W * 0.5;
+  for(let i=0; i<6; i++){
+    const t = (i / 6 + gs.pulsePhase * 0.05) % 1;
+    const alpha = 0.03 + t * 0.03;
+    const ww = W * (0.3 + t * 0.7);
+    ctx.strokeStyle = `hsla(${gs.hue + i*25},80%,50%,${alpha})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - ww*0.5, H * t);
+    ctx.lineTo(cx - ww*0.5 * 0.1, H);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + ww*0.5, H * t);
+    ctx.lineTo(cx + ww*0.5 * 0.1, H);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRails(){
+  const tierColors = ['#4040ff','#00cfff','#a040ff','#ffaa00'];
+  const col = tierColors[gs.comboTier] || tierColors[0];
+
+  // Left rail
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(gs.railL, 0); ctx.lineTo(gs.railL, H); ctx.stroke();
+  // Right rail
+  ctx.beginPath(); ctx.moveTo(gs.railR, 0); ctx.lineTo(gs.railR, H); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPulseRing(){
+  // Pulse ring visual metronome
+  const phase = gs.pulsePhase;
+  const cosVal = 0.5 + 0.5 * Math.cos(phase * Math.PI * 2);
+  const baseR = 32;
+  const ringR = baseR + cosVal * 14;
+  const tierColors = ['#4040ff','#00cfff','#a040ff','#ffaa00'];
+  const col = tierColors[gs.comboTier];
+
+  ctx.save();
+  const cx = gs.playerX;
+  const cy = gs.playerY;
+
+  // Outer glow ring (layered strokes instead of shadowBlur)
+  for(let i=3; i>=1; i--){
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR + i*3, 0, Math.PI*2);
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = 0.04 * (4-i);
+    ctx.lineWidth = i * 4;
+    ctx.stroke();
+  }
+
+  // Main ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, ringR, 0, Math.PI*2);
+  const w = 3 + 2 * gs.comboTier;
+  ctx.strokeStyle = col;
+  ctx.globalAlpha = 0.5 + cosVal * 0.35;
+  ctx.lineWidth = w;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPlayer(){
+  const x = gs.playerX;
+  const y = gs.playerY;
+  const r = 14;
+  const tierColors = ['#6666ff','#00dfff','#cc55ff','#ffcc00'];
+  const col = tierColors[gs.comboTier];
+
+  // Trail
+  for(let i=gs.trail.length-1; i>=0; i--){
+    const t = gs.trail[i];
+    const alpha = (1 - i/gs.trail.length) * 0.25;
+    const tr = r * (1 - i/gs.trail.length * 0.6);
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, tr, 0, Math.PI*2);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Layered glow (no shadowBlur)
+  for(let i=4; i>=1; i--){
+    ctx.beginPath();
+    ctx.arc(x, y, r + i*3, 0, Math.PI*2);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.04 * (5-i);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Core orb
+  const grad = ctx.createRadialGradient(x-3, y-3, 1, x, y, r);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.4, col);
+  grad.addColorStop(1, col.replace('ff','44').replace('00','00'));
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fillStyle = grad;
+  ctx.globalAlpha = 1;
+  ctx.fill();
+}
+
+function drawParticles(){
+  ctx.save();
+  for(const p of gs.particles){
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI*2);
+    ctx.fillStyle = `hsla(${p.hue},90%,65%,${p.life * 0.8})`;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawUI(){
+  ctx.save();
+  ctx.globalAlpha = 1;
+
+  // Score
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 28px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(gs.score, 16, 18);
+
+  // Best
+  ctx.fillStyle = '#aa88ff';
+  ctx.font = '13px system-ui';
+  ctx.fillText('BEST ' + gs.best, 16, 52);
+
+  // Combo
+  if(gs.combo >= 5){
+    const tierColors = ['#8888ff','#00dfff','#cc55ff','#ffcc00'];
+    ctx.fillStyle = tierColors[gs.comboTier];
+    ctx.font = `bold ${14 + gs.comboTier*3}px system-ui`;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(`×${gs.combo} COMBO`, W - 14, 18);
+  }
+
+  // Shield
+  if(gs.shield > 0){
+    ctx.fillStyle = '#00ffcc';
+    ctx.font = 'bold 18px system-ui';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText('⬡ SHIELD', W - 14, 44);
+  } else if(gs.shieldAccum > 0){
+    // Shield progress
+    const frac = gs.shieldAccum / 20;
+    ctx.fillStyle = `rgba(0,200,180,${0.4 + frac*0.4})`;
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(`⬡ ${gs.shieldAccum}/20`, W - 14, 46);
+  }
+
+  ctx.restore();
+}
+
+function drawBeatTint(){
+  if(gs.beatTint > 0){
+    ctx.save();
+    ctx.fillStyle = `hsla(${gs.hue},70%,60%,${gs.beatTint})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+}
+
+function drawStartScreen(){
+  // Background
+  drawBackground();
+  drawRails();
+
+  // Title
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // Glow title (layered)
+  for(let i=3; i>=1; i--){
+    ctx.font = `bold 56px system-ui`;
+    ctx.fillStyle = `hsla(${gs.hue},100%,60%,${0.08*(4-i)})`;
+    ctx.fillText('GLOW RUSH', W*0.5 + i*0.5, H*0.32 + i*0.5);
+  }
+  ctx.font = 'bold 52px system-ui';
+  ctx.fillStyle = `hsl(${gs.hue},100%,72%)`;
+  ctx.fillText('GLOW RUSH', W*0.5, H*0.32);
+
+  // Subtitle
+  ctx.font = '16px system-ui';
+  ctx.fillStyle = 'rgba(180,160,255,0.85)';
+  ctx.fillText('SWITCHLINE AUTO-RUNNER', W*0.5, H*0.32 + 42);
+
+  // Pulsing tap prompt
+  const pulseA = 0.6 + 0.4 * Math.sin(Date.now() * 0.003);
+  ctx.globalAlpha = pulseA;
+  ctx.font = 'bold 22px system-ui';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('TAP TO START', W*0.5, H*0.58);
+  ctx.globalAlpha = 1;
+
+  // Mini instructions
+  ctx.font = '14px system-ui';
+  ctx.fillStyle = 'rgba(170,140,255,0.7)';
+  ctx.fillText('Tap to switch rails', W*0.5, H*0.65);
+  ctx.fillText('Dodge hazard gates  •  Build combos', W*0.5, H*0.68 + 20);
+
+  ctx.restore();
+
+  // Draw player on its rail
+  drawPlayer();
+}
+
+function drawGameOverScreen(){
+  drawBackground();
+  drawRails();
+  drawGates();
+  drawPlayer();
+  drawParticles();
+
+  // Darken overlay
+  ctx.fillStyle = 'rgba(0,0,10,0.72)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // Game Over title
+  ctx.font = 'bold 42px system-ui';
+  ctx.fillStyle = `hsl(10,100%,65%)`;
+  ctx.fillText('GAME OVER', W*0.5, H*0.3);
+
+  // Score
+  ctx.font = 'bold 52px system-ui';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(gs.score, W*0.5, H*0.42);
+
+  ctx.font = '16px system-ui';
+  ctx.fillStyle = 'rgba(180,150,255,0.85)';
+  ctx.fillText('SCORE', W*0.5, H*0.42 + 34);
+
+  // Best
+  if(gs.score >= gs.best && gs.score > 0){
+    ctx.font = 'bold 16px system-ui';
+    ctx.fillStyle = '#ffdd00';
+    ctx.fillText('★ NEW BEST!', W*0.5, H*0.42 + 60);
+  } else {
+    ctx.font = '14px system-ui';
+    ctx.fillStyle = '#aa88ff';
+    ctx.fillText('BEST: ' + gs.best, W*0.5, H*0.42 + 60);
+  }
+
+  // Tap to retry
+  const pulseA = 0.6 + 0.4 * Math.sin(Date.now() * 0.003);
+  ctx.globalAlpha = pulseA;
+  ctx.font = 'bold 22px system-ui';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('TAP TO RETRY', W*0.5, H*0.62);
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+function drawGates(){
+  for(const g of gs.gates){
+    if(g.y > -80 && g.y < H + 80) drawGate(g);
+  }
+}
+
+// ── Main draw ──────────────────────────────────────────────────────
+function draw(){
+  // Compute shake offset
+  let sx = 0, sy = 0;
+  if(gs.shakeAmt > 0 && gs.shakeTime < gs.shakeDur){
+    const t = gs.shakeTime / gs.shakeDur;
+    const falloff = (1 - t) * (1 - t);
+    sx = Math.sin(gs.shakeTime * 87) * gs.shakeAmt * falloff;
+    sy = Math.cos(gs.shakeTime * 73) * gs.shakeAmt * falloff;
+  }
+
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  if(gs.state === STATE.START){
+    drawStartScreen();
+  } else if(gs.state === STATE.GAMEOVER){
+    drawGameOverScreen();
+  } else {
+    drawBackground();
+    drawBeatTint();
+    drawRails();
+    drawGates();
+    drawPulseRing();
+    drawPlayer();
+    drawParticles();
+    drawUI();
+  }
+
+  ctx.restore();
+}
+
+// ── Game loop ──────────────────────────────────────────────────────
+function loop(now){
+  update(now);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ── Input ──────────────────────────────────────────────────────────
+function onTap(){
+  if(gs.state === STATE.START){
+    startGame();
+  } else if(gs.state === STATE.GAMEOVER){
+    restartGame();
+  } else if(gs.state === STATE.PLAYING){
+    gs.lane = 1 - gs.lane;
+    beep(330 + gs.lane * 80, 'sine', 0.05, 0.08);
+  }
+}
+
+canvas.addEventListener('pointerdown', (e)=>{ e.preventDefault(); onTap(); }, { passive: false });
+document.addEventListener('keydown', (e)=>{
+  if(e.code === 'Space' || e.code === 'Enter'){
+    e.preventDefault();
+    onTap();
+  }
+});
+
+// ── Start / Restart ────────────────────────────────────────────────
+function startGame(){
+  const best = gs.best;
+  gs = newGameState();
+  gs.best = best;
+  gs.state = STATE.PLAYING;
+  initLayout();
+  gs.playerX = gs.railL;
+  gs.lane = 0;
+  gs.trail = [];
+  gs.gates = [];
+  gs._pendingSafeGate = false;
+  gs._deadglowPending = false;
+  gs.nextGateY = -100;
+  ensureGates();
+  beep(440, 'sine', 0.15, 0.15);
+}
+
+function restartGame(){
+  startGame();
+}
+
+// ── Boot ───────────────────────────────────────────────────────────
+gs = newGameState();
+resize();
+gs.playerX = gs.railL;
+lastTime = performance.now();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
